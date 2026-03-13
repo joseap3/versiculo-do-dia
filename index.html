@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d1a" id="meta-theme">
+<meta name="description" content="Versículo do Dia — Palavra de Deus todos os dias, offline e instalável">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Versículo do Dia">
+<meta name="msapplication-TileColor" content="#0d0d1a">
+<meta name="msapplication-TileImage" content="icons/icon-144.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<title>📖 Versículo do Dia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a84c;
+  --gold-l: #e8c76a;
+  --gold-d: #8a6f2e;
+  --gold-dim: #c9a84c22;
+  --bg: #0d0d1a;
+  --bg2: #14142a;
+  --bgc: #1c1c35;
+  --bgh: #23233d;
+  --txt: #ede8d8;
+  --txt2: #7a7a9a;
+  --txt3: #3a3a5a;
+  --brd: #252545;
+  --brd-g: #c9a84c33;
+  --ok: #4caf7d;
+  --er: #e05555;
+  --bl: #5b9bd5;
+  --r: 16px;
+  --r2: 10px;
+  --r3: 7px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-t="light"] {
+  --bg: #f5f0e8;
+  --bg2: #ece6d8;
+  --bgc: #fff8f0;
+  --bgh: #f0e8dc;
+  --txt: #1a1208;
+  --txt2: #6a5838;
+  --txt3: #b0985a;
+  --brd: #ddd0b0;
+  --brd-g: #c9a84c55;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s, color .3s;
+  user-select: none;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--brd);
+  padding: calc(var(--safe-top) + 10px) 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px;
+  position: relative;
+  z-index: 10;
+}
+.top-left { display: flex; flex-direction: column; gap: 1px; }
+.top-hora {
+  font-family: 'Cinzel', serif;
+  font-size: 22px;
+  color: var(--gold);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.top-data {
+  font-size: 11px;
+  color: var(--txt2);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+.top-right { display: flex; align-items: center; gap: 6px; }
+.top-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--brd);
+  background: var(--bgc);
+  color: var(--txt2);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.top-btn:hover, .top-btn:active { border-color: var(--gold); color: var(--gold); background: var(--brd-g); transform: scale(.95); }
+.app-name {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--gold-d);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--safe-top) + 10px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* MAIN SCROLL AREA */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.main-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px calc(var(--safe-bottom) + 20px);
+}
+
+/* PANELS */
+.panel { display: none; flex: 1; flex-direction: column; }
+.panel.on { display: flex; animation: fadeUp .3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ======= PAINEL VERSICULO ======= */
+.v-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.v-num-dia {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--gold-d);
+  margin-bottom: 6px;
+}
+.v-num-dia span {
+  color: var(--gold);
+  font-weight: 600;
+}
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  justify-content: center;
+}
+.orn-line { flex: 1; max-width: 80px; height: 1px; background: linear-gradient(to right, transparent, var(--gold-d)); }
+.orn-line.r { background: linear-gradient(to left, transparent, var(--gold-d)); }
+.orn-sym { font-size: 16px; color: var(--gold); }
+
+/* CARD VERSICULO */
+.v-card {
+  background: linear-gradient(145deg, var(--bgc), var(--bg2));
+  border: 1px solid var(--brd-g);
+  border-radius: var(--r);
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s;
+}
+.v-card::before {
+  content: '\201C';
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  font-family: 'Cinzel', serif;
+  font-size: 100px;
+  color: var(--gold);
+  opacity: .07;
+  line-height: 1;
+  pointer-events: none;
+}
+.v-livro {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--gold-d);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v-livro::before, .v-livro::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--brd);
+}
+.v-texto {
+  font-family: 'Crimson Pro', serif;
+  font-size: clamp(20px, 5vw, 26px);
+  line-height: 1.75;
+  color: var(--txt);
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 20px;
+  transition: opacity .4s;
+}
+.v-texto.fading { opacity: 0; }
+.v-ref {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--gold);
+  text-align: center;
+  letter-spacing: .5px;
+}
+.v-versao {
+  font-size: 10px;
+  color: var(--txt2);
+  text-align: center;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* AÇÕES */
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.acao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  background: var(--bgc);
+  color: var(--txt);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  transition: all .15s;
+}
+.acao:active { transform: scale(.97); }
+.acao:hover { border-color: var(--gold-d); color: var(--gold); background: var(--brd-g); }
+.acao.gold { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
+.acao.gold:hover { background: var(--gold-l); }
+.acao .ico { font-size: 17px; }
+.acoes-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.acoes-row .acao { flex: 1; }
+
+/* STREAK / STATS */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Cinzel', serif;
+  font-size: 22px;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-lbl { font-size: 10px; color: var(--txt2); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* REFLEXÃO */
+.reflexao-card {
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-left: 3px solid var(--gold-d);
+  border-radius: 0 var(--r2) var(--r2) 0;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.refl-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gold-d);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.refl-text {
+  font-family: 'Crimson Pro', serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--txt2);
+}
+
+/* HISTÓRICO */
+.hist-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  margin-bottom: 8px;
+  background: var(--bgc);
+  cursor: pointer;
+  transition: all .15s;
+}
+.hist-item:hover { border-color: var(--brd-g); background: var(--bgh); }
+.hist-data {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: var(--gold-d);
+  min-width: 44px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.hist-data .dia { font-size: 20px; color: var(--gold); line-height: 1; }
+.hist-texto {
+  font-family: 'Crimson Pro', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--txt2);
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hist-ref { font-family: 'Cinzel', serif; font-size: 10px; color: var(--gold-d); margin-top: 2px; }
+
+/* ======= BUSCA ======= */
+.search-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+.search-inp {
+  width: 100%;
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  color: var(--txt);
+  padding: 12px 44px 12px 16px;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  transition: all .15s;
+  -webkit-appearance: none;
+}
+.search-inp:focus { outline: none; border-color: var(--gold-d); }
+.search-inp::placeholder { color: var(--txt3); }
+.search-ico {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--txt2);
+  pointer-events: none;
+}
+.search-results { max-height: calc(100vh - 260px); overflow-y: auto; }
+.search-item {
+  padding: 12px 14px;
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  margin-bottom: 7px;
+  background: var(--bgc);
+  cursor: pointer;
+  transition: all .15s;
+}
+.search-item:active { transform: scale(.99); }
+.search-item:hover { border-color: var(--brd-g); }
+.search-ref { font-family: 'Cinzel', serif; font-size: 10px; color: var(--gold); margin-bottom: 5px; }
+.search-txt { font-family: 'Crimson Pro', serif; font-size: 15px; line-height: 1.6; color: var(--txt); }
+.search-txt mark { background: var(--gold-dim); color: var(--gold-l); border-radius: 2px; padding: 0 1px; }
+.search-empty { text-align: center; padding: 40px 20px; color: var(--txt2); font-size: 14px; }
+.search-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.search-cat {
+  padding: 5px 12px;
+  border: 1px solid var(--brd);
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--bgc);
+  color: var(--txt2);
+  font-family: 'Inter', sans-serif;
+  transition: all .12s;
+}
+.search-cat:hover, .search-cat.on { border-color: var(--gold-d); color: var(--gold); background: var(--brd-g); }
+
+/* ======= CONFIG ======= */
+.config-section { margin-bottom: 20px; }
+.config-title {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: var(--gold-d);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--brd);
+}
+.config-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  margin-bottom: 7px;
+  gap: 12px;
+}
+.config-item-info { flex: 1; }
+.config-item-label { font-size: 14px; font-weight: 500; }
+.config-item-sub { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+.toggle {
+  width: 44px; height: 26px;
+  background: var(--brd);
+  border-radius: 13px;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+  border: none;
+}
+.toggle::after {
+  content: '';
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform .2s;
+}
+.toggle.on { background: var(--gold); }
+.toggle.on::after { transform: translateX(18px); }
+.config-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  margin-bottom: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: var(--txt);
+  transition: all .15s;
+  text-align: left;
+}
+.config-btn:active { transform: scale(.99); }
+.config-btn:hover { border-color: var(--brd-g); background: var(--bgh); }
+.config-btn .ico { font-size: 20px; width: 28px; text-align: center; }
+.config-btn .lbl { flex: 1; }
+.config-btn .sub { font-size: 11px; color: var(--txt2); margin-top: 1px; }
+.config-btn.danger { color: var(--er); }
+.config-btn.danger:hover { border-color: var(--er); background: rgba(224,85,85,.08); }
+
+.select-inp {
+  background: var(--bg);
+  border: 1px solid var(--brd);
+  border-radius: var(--r3);
+  color: var(--txt);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  min-width: 110px;
+}
+.select-inp:focus { outline: none; border-color: var(--gold-d); }
+
+/* ======= BOTTOMNAV ======= */
+.bottomnav {
+  background: var(--bg2);
+  border-top: 1px solid var(--brd);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  border: none;
+  background: none;
+  color: var(--txt2);
+  cursor: pointer;
+  font-size: 10px;
+  font-family: 'Inter', sans-serif;
+  gap: 3px;
+  transition: all .15s;
+  position: relative;
+}
+.nav-btn .ico { font-size: 22px; line-height: 1; transition: transform .2s; }
+.nav-btn:active .ico { transform: scale(.85); }
+.nav-btn.on { color: var(--gold); }
+.nav-btn.on::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 0 0 3px 3px;
+}
+.nav-btn span { font-size: 10px; letter-spacing: .3px; }
+
+/* MODAL */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--safe-bottom);
+}
+.modal-bg.on { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--brd-g);
+  border-radius: var(--r) var(--r) 0 0;
+  width: 100%;
+  max-width: 520px;
+  padding: 20px 20px calc(var(--safe-bottom) + 20px);
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--brd);
+  border-radius: 2px;
+  margin: 0 auto 18px;
+}
+.modal-title {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--gold);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.modal-input {
+  width: 100%;
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  color: var(--txt);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: 'Crimson Pro', serif;
+  resize: vertical;
+  min-height: 80px;
+  margin-bottom: 10px;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+}
+.modal-input:focus { outline: none; border-color: var(--gold-d); }
+.modal-sel {
+  width: 100%;
+  background: var(--bgc);
+  border: 1px solid var(--brd);
+  border-radius: var(--r2);
+  color: var(--txt);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 10px;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.modal-sel:focus { outline: none; border-color: var(--gold-d); }
+.modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.mbtn {
+  padding: 12px;
+  border-radius: var(--r2);
+  border: 1px solid var(--brd);
+  background: var(--bgc);
+  color: var(--txt);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  transition: all .15s;
+}
+.mbtn:active { transform: scale(.98); }
+.mbtn.gold { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+.mbtn.gold:hover { background: var(--gold-l); }
+.campo-label { font-size: 11px; color: var(--txt2); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 5px; display: block; }
+
+/* TOAST */
+.toast-wrap { position: fixed; top: calc(var(--safe-top) + 70px); left: 0; right: 0; display: flex; justify-content: center; z-index: 9999; pointer-events: none; }
+.toast {
+  background: var(--bgc);
+  border: 1px solid var(--brd-g);
+  border-radius: 30px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: all .3s ease;
+  pointer-events: auto;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* SEÇÃO TITULO */
+.sec-title {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--brd-g), transparent); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--brd); border-radius: 2px; }
+
+/* PWA INSTALL BANNER */
+.install-banner {
+  background: linear-gradient(135deg, var(--bgc), var(--bg2));
+  border: 1px solid var(--brd-g);
+  border-radius: var(--r2);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+.install-banner.show { display: flex; }
+.install-ico { font-size: 28px; flex-shrink: 0; }
+.install-text { flex: 1; }
+.install-text strong { font-size: 14px; font-weight: 600; display: block; margin-bottom: 2px; }
+.install-text span { font-size: 12px; color: var(--txt2); }
+.install-btns { display: flex; flex-direction: column; gap: 5px; }
+.ibtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ibtn.yes { background: var(--gold); color: var(--bg); }
+.ibtn.no { background: var(--bgh); color: var(--txt2); }
+
+/* SPIN */
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--brd); border-top-color: var(--gold); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: middle; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* PROGRESS BAR versículo do dia */
+.dia-progress {
+  height: 3px;
+  background: var(--brd);
+  border-radius: 2px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.dia-progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--gold-d), var(--gold));
+  border-radius: 2px;
+  transition: width 1s linear;
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="top-left">
+    <div class="top-hora" id="hora">00:00</div>
+    <div class="top-data" id="data-top">seg, 1 jan</div>
+  </div>
+  <div class="app-name">Versículo do Dia</div>
+  <div class="top-right">
+    <button class="top-btn" onclick="abrirAlterar()" title="Alterar versículo">🔄</button>
+    <button class="top-btn" onclick="irPanel('config')" title="Configurações">⚙️</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+<div class="main-inner">
+
+  <!-- PANEL: VERSÍCULO -->
+  <div class="panel on" id="panel-inicio">
+
+    <div id="banner-install" class="install-banner">
+      <div class="install-ico">📲</div>
+      <div class="install-text">
+        <strong>Instalar no dispositivo</strong>
+        <span>Funciona offline e abre como app nativo</span>
+      </div>
+      <div class="install-btns">
+        <button class="ibtn yes" id="btn-install" onclick="instalarPWA()">Instalar</button>
+        <button class="ibtn no" onclick="fecharBanner()">Depois</button>
+      </div>
+    </div>
+
+    <div class="v-header">
+      <div class="v-num-dia">Versículo do Dia · <span id="dia-num">#1</span></div>
+      <div class="ornament">
+        <div class="orn-line"></div>
+        <div class="orn-sym">✦</div>
+        <div class="orn-line r"></div>
+      </div>
+    </div>
+
+    <div class="dia-progress">
+      <div class="dia-progress-fill" id="day-progress"></div>
+    </div>
+
+    <div class="v-card" id="v-card">
+      <div class="v-livro" id="v-livro">Carregando...</div>
+      <div class="v-texto" id="v-texto">...</div>
+      <div class="v-ref" id="v-ref"></div>
+      <div class="v-versao" id="v-versao"></div>
+    </div>
+
+    <div class="acoes">
+      <button class="acao gold" onclick="copiar()"><span class="ico">📋</span> Copiar</button>
+      <button class="acao" onclick="compartilhar()"><span class="ico">↗️</span> Compartilhar</button>
+      <button class="acao" onclick="falar()"><span class="ico">🔊</span> Ouvir</button>
+      <button class="acao" onclick="pararVoz()"><span class="ico">⏹️</span> Parar</button>
+    </div>
+
+    <div class="acoes-row">
+      <button class="acao" onclick="favoritarAtual()"><span class="ico" id="ico-fav">⭐</span> <span id="txt-fav">Favoritar</span></button>
+      <button class="acao" onclick="anotacaoAtual()"><span class="ico">📝</span> Anotar</button>
+    </div>
+
+    <div class="reflexao-card" id="refl-card">
+      <div class="refl-label">✦ Reflexão do dia</div>
+      <div class="refl-text" id="refl-text">Meditando na palavra...</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="st-streak">0</div>
+        <div class="stat-lbl">🔥 Sequência</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="st-total">0</div>
+        <div class="stat-lbl">📖 Lidos</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="st-favs">0</div>
+        <div class="stat-lbl">⭐ Favoritos</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PANEL: BUSCA -->
+  <div class="panel" id="panel-busca">
+    <div class="sec-title">🔍 Buscar Versículos</div>
+    <div class="search-wrap">
+      <input class="search-inp" type="search" id="busca-inp"
+        placeholder="Buscar por palavra ou tema..."
+        oninput="buscarRT(this.value)"
+        onkeydown="if(event.key==='Enter')this.blur()">
+      <span class="search-ico">🔍</span>
+    </div>
+    <div class="search-cats" id="search-cats"></div>
+    <div class="search-results" id="search-results">
+      <div class="search-empty">
+        <div style="font-size:40px;margin-bottom:12px">🔍</div>
+        <div>Digite para buscar entre os versículos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: FAVORITOS -->
+  <div class="panel" id="panel-favs">
+    <div class="sec-title">⭐ Favoritos</div>
+    <div id="favs-lista">
+      <div class="search-empty" style="padding:40px 0">
+        <div style="font-size:40px;margin-bottom:12px">⭐</div>
+        <div>Nenhum versículo favorito ainda.<br>Toque em ⭐ Favoritar no versículo do dia.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: HISTÓRICO -->
+  <div class="panel" id="panel-hist">
+    <div class="sec-title">🕐 Histórico</div>
+    <div id="hist-lista">
+      <div class="search-empty" style="padding:40px 0">
+        <div style="font-size:40px;margin-bottom:12px">🕐</div>
+        <div>Nenhum histórico ainda.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: CONFIG -->
+  <div class="panel" id="panel-config">
+
+    <div class="config-section">
+      <div class="config-title">Aparência</div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Modo escuro</div>
+          <div class="config-item-sub">Tema escuro para leitura noturna</div>
+        </div>
+        <button class="toggle on" id="tgl-dark" onclick="toggleDark()"></button>
+      </div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Tamanho da fonte</div>
+          <div class="config-item-sub">Tamanho do texto do versículo</div>
+        </div>
+        <select class="select-inp" id="sel-fonte" onchange="alterarFonte(this.value)">
+          <option value="20">Pequeno</option>
+          <option value="24" selected>Médio</option>
+          <option value="28">Grande</option>
+          <option value="32">Extra grande</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">Versículo do Dia</div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Versão da Bíblia</div>
+          <div class="config-item-sub">Versão padrão dos versículos</div>
+        </div>
+        <select class="select-inp" id="sel-versao" onchange="alterarVersao(this.value)">
+          <option value="ARC">ARC</option>
+          <option value="ARA">ARA</option>
+          <option value="NVI">NVI</option>
+          <option value="NAA">NAA</option>
+          <option value="ACF">ACF</option>
+        </select>
+      </div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Notificações</div>
+          <div class="config-item-sub">Lembrete diário da palavra</div>
+        </div>
+        <button class="toggle" id="tgl-notif" onclick="toggleNotif()"></button>
+      </div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Reflexão automática</div>
+          <div class="config-item-sub">Exibir reflexão com o versículo</div>
+        </div>
+        <button class="toggle on" id="tgl-refl" onclick="toggleRefl()"></button>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">Dados</div>
+      <button class="config-btn" onclick="exportarDados()">
+        <span class="ico">📤</span>
+        <div class="lbl">
+          <div>Exportar dados</div>
+          <div class="sub">Salvar backup em arquivo .json</div>
+        </div>
+        <span>›</span>
+      </button>
+      <button class="config-btn" onclick="importarDados()">
+        <span class="ico">📥</span>
+        <div class="lbl">
+          <div>Importar dados</div>
+          <div class="sub">Restaurar backup ou adicionar versículos</div>
+        </div>
+        <span>›</span>
+      </button>
+      <button class="config-btn" onclick="importarVersiculos()">
+        <span class="ico">📖</span>
+        <div class="lbl">
+          <div>Importar versículos extras</div>
+          <div class="sub">Adicionar do Gerador de Versículos (.json)</div>
+        </div>
+        <span>›</span>
+      </button>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">Informações</div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Versículo do Dia</div>
+          <div class="config-item-sub">Versão 1.0 · Português (Brasil)</div>
+        </div>
+        <span style="font-size:11px;color:var(--txt3)">v1.0</span>
+      </div>
+      <div class="config-item">
+        <div class="config-item-info">
+          <div class="config-item-label">Versículos na base</div>
+          <div class="config-item-sub" id="cfg-total">Carregando...</div>
+        </div>
+        <span style="font-size:18px">📖</span>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">Perigo</div>
+      <button class="config-btn danger" onclick="resetarApp()">
+        <span class="ico">🗑️</span>
+        <div class="lbl">
+          <div>Redefinir aplicativo</div>
+          <div class="sub">Apagar todos os dados e histórico</div>
+        </div>
+      </button>
+    </div>
+
+  </div>
+
+</div><!-- main-inner -->
+</div><!-- main -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <button class="nav-btn on" id="nav-inicio" onclick="irPanel('inicio')">
+    <span class="ico">📖</span>
+    <span>Início</span>
+  </button>
+  <button class="nav-btn" id="nav-busca" onclick="irPanel('busca')">
+    <span class="ico">🔍</span>
+    <span>Buscar</span>
+  </button>
+  <button class="nav-btn" id="nav-favs" onclick="irPanel('favs')">
+    <span class="ico">⭐</span>
+    <span>Favoritos</span>
+  </button>
+  <button class="nav-btn" id="nav-hist" onclick="irPanel('hist')">
+    <span class="ico">🕐</span>
+    <span>Histórico</span>
+  </button>
+  <button class="nav-btn" id="nav-config" onclick="irPanel('config')">
+    <span class="ico">⚙️</span>
+    <span>Config</span>
+  </button>
+</nav>
+
+<!-- MODAL ALTERAR -->
+<div class="modal-bg" id="modal-alt" onclick="fecharModal('modal-alt')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔄 Alterar Versículo</div>
+    <label class="campo-label">Texto do versículo</label>
+    <textarea class="modal-input" id="alt-texto" rows="4" placeholder="Digite ou cole o texto do versículo..."></textarea>
+    <label class="campo-label">Referência</label>
+    <input class="modal-input" id="alt-ref" placeholder="Ex: João 3:16" style="min-height:auto;resize:none;height:44px">
+    <label class="campo-label">Livro</label>
+    <input class="modal-input" id="alt-livro" placeholder="Ex: João" style="min-height:auto;resize:none;height:44px">
+    <label class="campo-label">Versão</label>
+    <select class="modal-sel" id="alt-versao">
+      <option value="ARC">ARC</option>
+      <option value="ARA">ARA</option>
+      <option value="NVI">NVI</option>
+      <option value="NAA">NAA</option>
+      <option value="ACF">ACF</option>
+    </select>
+    <div class="modal-btns">
+      <button class="mbtn" onclick="fecharModal('modal-alt')">Cancelar</button>
+      <button class="mbtn gold" onclick="confirmarAlterar()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ANOTAÇÃO -->
+<div class="modal-bg" id="modal-anot" onclick="fecharModal('modal-anot')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📝 Anotação</div>
+    <label class="campo-label">Sua reflexão sobre o versículo</label>
+    <textarea class="modal-input" id="anot-txt" rows="6" placeholder="Escreva sua reflexão, oração ou meditação sobre este versículo..."></textarea>
+    <div class="modal-btns">
+      <button class="mbtn" onclick="fecharModal('modal-anot')">Cancelar</button>
+      <button class="mbtn gold" onclick="salvarAnotacao()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT FILE -->
+<input type="file" id="file-import" accept=".json" style="display:none" onchange="processarImport(this)">
+<input type="file" id="file-vv" accept=".json" style="display:none" onchange="processarImportVV(this)">
+
+<!-- TOAST -->
+<div class="toast-wrap">
+  <div class="toast" id="toast">
+    <span id="toast-ico">✅</span>
+    <span id="toast-txt">Copiado!</span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
